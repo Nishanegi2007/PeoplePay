@@ -93,7 +93,7 @@ app.get('/api/leaves', auth, asyncRoute(async (req, res) => {
   const id = req.user.role === 'HR_ADMIN' ? (req.query.employeeId || null) : req.user.employeeId;
   const { rows } = await pool.query('SELECT l.*,e.first_name,e.last_name FROM leave_request l JOIN employee e USING(employee_id) WHERE ($1::int IS NULL OR l.employee_id=$1) ORDER BY start_date DESC LIMIT 500',[id]); res.json(rows);
 }));
-app.post('/api/leaves', auth, hr, asyncRoute(async (req, res) => {
+app.post('/api/leaves', auth, asyncRoute(async (req, res) => {
   const id = req.user.role === 'HR_ADMIN' ? Number(req.body.employeeId) : req.user.employeeId;
   const { startDate,endDate,leaveType,reason } = req.body;
   const { rows } = await pool.query('INSERT INTO leave_request(employee_id,start_date,end_date,leave_type,reason) VALUES($1,$2,$3,$4,$5) RETURNING *',[id,startDate,endDate,leaveType,reason || null]); res.status(201).json(rows[0]);
